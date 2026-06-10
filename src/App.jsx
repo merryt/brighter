@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { fetchPlaylistVideos } from './services/youtube';
 import { getRankings, syncVideosWithPlaylist, isSupabaseConfigured } from './lib/supabase';
 import VideoCard from './components/VideoCard';
-import { Award, Database, RefreshCw, Tv, Play, ChevronRight } from 'lucide-react';
+import { Award, Database, RefreshCw, Tv, Play, ChevronRight, ListVideo } from 'lucide-react';
 
 export default function App() {
   const [videos, setVideos] = useState([]);
@@ -11,6 +11,7 @@ export default function App() {
   const [locallyRatedIds, setLocallyRatedIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dbConfigured, setDbConfigured] = useState(false);
+  const [showPlaylist, setShowPlaylist] = useState(false);
 
   const statsRef = useRef(null);
 
@@ -168,21 +169,18 @@ export default function App() {
         </div>
 
         <div className="header-status">
-          {dbConfigured ? (
-            <span className="status-pill status-connected">
-              <Database size={14} /> Supabase Active
-            </span>
-          ) : (
-            <span className="status-pill status-local">
-              <Database size={14} /> Local Mode
-            </span>
-          )}
+          <button 
+            className="playlist-toggle-btn"
+            onClick={() => setShowPlaylist(prev => !prev)}
+          >
+            <ListVideo size={16} /> Playlist
+          </button>
         </div>
       </header>
 
       <main className="main-content">
         {/* Left Column: Playlist/Grid */}
-        <section className="playlist-sidebar">
+        <section className={`playlist-sidebar ${showPlaylist ? 'mobile-show' : ''}`}>
           <div className="sidebar-section">
             <h2>Playlist Videos ({unratedVideos.length})</h2>
             <div className="playlist-scroll unrated-scroll">
@@ -192,7 +190,10 @@ export default function App() {
                 return (
                   <div
                     key={video.id}
-                    onClick={() => setSelectedVideo(video)}
+                    onClick={() => {
+                      setSelectedVideo(video);
+                      setShowPlaylist(false);
+                    }}
                     className={`playlist-item ${isActive ? 'active' : ''}`}
                   >
                     <div className="thumbnail-mock">
@@ -216,7 +217,10 @@ export default function App() {
                 return (
                   <div
                     key={video.id}
-                    onClick={() => setSelectedVideo(video)}
+                    onClick={() => {
+                      setSelectedVideo(video);
+                      setShowPlaylist(false);
+                    }}
                     className={`playlist-item ${isActive ? 'active' : ''}`}
                   >
                     <div className="thumbnail-mock">
@@ -288,8 +292,19 @@ export default function App() {
               <p>Select a video from the sidebar to begin ranking</p>
             </div>
           )}
-        </section>
       </main>
+
+      <footer className="app-footer">
+        {dbConfigured ? (
+          <span className="status-pill status-connected">
+            <Database size={14} /> Supabase Active
+          </span>
+        ) : (
+          <span className="status-pill status-local">
+            <Database size={14} /> Local Mode
+          </span>
+        )}
+      </footer>
     </div>
   );
 }
