@@ -292,6 +292,7 @@ export default function App() {
               <p>Select a video from the sidebar to begin ranking</p>
             </div>
           )}
+        </section>
       </main>
 
       <footer className="app-footer">
